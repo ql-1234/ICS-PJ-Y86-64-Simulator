@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Y86-64 Simulator</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@300;400;500;700&family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <div class="main-layout">
+            <!-- 左侧：控制面板 -->
+            <div class="left-panel">
+                <div class="control-panel">
+                    <h2><i class="fas fa-cogs"></i> 控制面板</h2>
+                    
+                    <div class="upload-section">
+                        <h3>加载程序</h3>
+                        <div class="file-upload">
+                            <label for="file-input" class="file-label">
+                                <i class="fas fa-file-upload"></i> 选择 .yo 文件
+                            </label>
+                            <input type="file" id="file-input" accept=".yo">
+                            <button id="upload-btn" class="btn"><i class="fas fa-upload"></i> 上传</button>
+                        </div>
+                        
+                        <div class="example-section">
+                            <h4>或选择示例:</h4>
+                            <select id="example-select" class="select-box">
+                                <option value="">选择示例程序...</option>
+                            </select>
+                            <button id="load-example-btn" class="btn"><i class="fas fa-download"></i> 加载</button>
+                        </div>
+                    </div>
+                    
+                    <div class="execution-controls">
+                        <h3>执行控制</h3>
+                        <div class="step-buttons">
+                            <button id="first-btn" class="btn" title="第一步"><i class="fas fa-fast-backward"></i></button>
+                            <button id="prev-btn" class="btn" title="上一步"><i class="fas fa-backward"></i></button>
+                            <span id="step-info">步骤: <span id="current-step">0</span> / <span id="total-steps">0</span></span>
+                            <button id="next-btn" class="btn" title="下一步"><i class="fas fa-forward"></i></button>
+                            <button id="last-btn" class="btn" title="最后一步"><i class="fas fa-fast-forward"></i></button>
+                        </div>
+                        
+                        <div class="slider-container">
+                            <input type="range" id="step-slider" min="0" max="0" value="0" class="slider">
+                        </div>
+                        
+                        <div class="status-section">
+                            <h3>状态信息</h3>
+                            <div class="status-box">
+                                <div class="status-item">
+                                    <span class="status-label">PC (程序计数器):</span>
+                                    <span id="pc-value" class="status-value">0x000</span>
+                                </div>
+                                <div class="status-item">
+                                    <span class="status-label">状态:</span>
+                                    <span id="stat-value" class="status-value">正常</span>
+                                </div>
+                                <div class="status-item">
+                                    <span class="status-label">条件码:</span>
+                                    <div id="cc-values" class="cc-values">
+                                        ZF: 1, SF: 0, OF: 0
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="raw-code-section">
+                        <h3>原始代码</h3>
+                        <button id="show-code-btn" class="btn"><i class="fas fa-code"></i> 查看汇编代码</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 中间：寄存器状态 -->
+            <div class="middle-panel">
+                <h2><i class="fas fa-memory"></i> 寄存器状态</h2>
+                <div class="registers-container">
+                    <div class="register-group">
+                        <h3>通用寄存器</h3>
+                        <div class="registers-grid">
+                            <!-- 寄存器将通过JavaScript动态生成 -->
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="condition-codes">
+                    <h3>条件码 (CC)</h3>
+                    <div class="cc-container">
+                        <div class="cc-item" id="cc-zf">
+                            <span class="cc-label">ZF (零标志)</span>
+                            <span class="cc-value">1</span>
+                        </div>
+                        <div class="cc-item" id="cc-sf">
+                            <span class="cc-label">SF (符号标志)</span>
+                            <span class="cc-value">0</span>
+                        </div>
+                        <div class="cc-item" id="cc-of">
+                            <span class="cc-label">OF (溢出标志)</span>
+                            <span class="cc-value">0</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 右侧：内存状态 -->
+            <div class="right-panel">
+                <h2><i class="fas fa-database"></i> 内存状态</h2>
+                <div class="memory-controls">
+                    <div class="search-box">
+                        <input type="text" id="memory-search" placeholder="搜索内存地址...">
+                        <button id="search-btn" class="btn"><i class="fas fa-search"></i></button>
+                    </div>
+                    <div class="memory-info">
+                        <span>显示非零内存值 (8字节对齐)</span>
+                        <span id="memory-count">0 个条目</span>
+                    </div>
+                </div>
+                <div class="memory-container">
+                    <table id="memory-table">
+                        <thead>
+                            <tr>
+                                <th>地址 (十进制)</th>
+                                <th>地址 (十六进制)</th>
+                                <th>值 (十进制)</th>
+                                <th>值 (十六进制)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- 内存数据将通过JavaScript动态生成 -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 模态框：显示原始代码 -->
+    <div id="code-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Y86-64 汇编代码</h2>
+                <span class="close-btn">&times;</span>
+            </div>
+            <div class="modal-body">
+                <pre id="raw-code"></pre>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
